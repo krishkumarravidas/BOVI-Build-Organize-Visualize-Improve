@@ -242,7 +242,7 @@ A clock-style view of your day, inspired by radial planners.
 - The **Study** tab (where Exams was) starts with a study timer: pick a subject (the one with the nearest exam comes first), tap one of that exam's **unrevised topics** as your goal, and choose 15 / 25 / 50 / 90 minutes.
 - **Full screen** shows just the countdown ring and your goal, and keeps the screen on.
 - Afterwards it asks what you covered, and if your goal was a topic, ticks it off as revised. That feeds exam readiness and today's planned revision session.
-- Shows study time today and this week, your study streak, minutes per subject, and recent sessions. Your exams (countdowns, readiness, clashes), flashcards and marks are on the same tab.
+- **Charts:** a study heatmap (17 weeks, tap a day), hours per week against your average, totals / sessions / longest session / best day for 7, 30 or 90 days, time per subject (and which subjects you haven't touched), when in the day you study, and a readiness bar per exam in the next 3 weeks. Your exams (countdowns, readiness, clashes), flashcards and marks are on the same tab.
 
 **Attendance**
 - Overall and **per-subject %** against your minimum (65/75/80/85%).

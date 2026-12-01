@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { FocusTimer } from '@/components/FocusTimer';
 import { BarChart, Stat, StatRow } from '@/components/gamedev/common';
+import { ReadinessBars, StudyBreakdown, StudyHeatmap, WeeklyTrend } from '@/components/StudyCharts';
 import { EmptyText, KeyboardScroll, ListRow, SectionTitle, shortDate } from '@/components/ui';
 import { useCollege } from '@/hooks/useCollege';
 import { useProjects } from '@/hooks/useProjects';
@@ -60,6 +61,23 @@ export default function StudyTab() {
           ) : null}
         </View>
       ) : null}
+
+      <SectionTitle>Your study</SectionTitle>
+      <StudyHeatmap projects={projects} today={today} />
+      <WeeklyTrend projects={projects} today={today} />
+      <StudyBreakdown projects={projects} college={college} today={today} />
+      <ReadinessBars
+        rows={upcoming
+          .filter((u) => u.daysAway <= 21)
+          .slice(0, 6)
+          .map(({ exam, title, daysAway }) => ({
+            id: exam.id,
+            label: `${college.subjects.find((s) => s.id === exam.subjectId)?.short ?? title} ${exam.series}`,
+            days: daysAway,
+            color: college.subjects.find((s) => s.id === exam.subjectId)?.color ?? theme.danger,
+            readiness: examReadiness(college, projects, exam, today, now),
+          }))}
+      />
 
       <SectionTitle>Upcoming exams</SectionTitle>
       {upcoming.length === 0 ? <EmptyText>No upcoming exams.</EmptyText> : null}
