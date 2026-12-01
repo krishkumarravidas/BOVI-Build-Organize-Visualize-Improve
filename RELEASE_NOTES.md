@@ -2,6 +2,9 @@
 
 A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
 
+### New in 1.10
+- **Marks charts.** Marks & grades now shows your internal % overall with your best and weakest subjects, internals per subject against your target, what each final needs (green comfortable, amber over 80%, red out of reach), your average per assessment (IA1 vs IA2…) and across semesters.
+
 ### New in 1.9
 - **Study charts.** The Study tab now has a study heatmap (tap any day), hours per week against your average, totals, sessions, longest session and best day for 7, 30 or 90 days, time per subject (and which subjects you haven't touched), when in the day you study, and a readiness bar for each exam in the next 3 weeks.
 

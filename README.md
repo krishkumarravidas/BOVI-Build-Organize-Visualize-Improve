@@ -244,6 +244,10 @@ A clock-style view of your day, inspired by radial planners.
 - Afterwards it asks what you covered, and if your goal was a topic, ticks it off as revised. That feeds exam readiness and today's planned revision session.
 - **Charts:** a study heatmap (17 weeks, tap a day), hours per week against your average, totals / sessions / longest session / best day for 7, 30 or 90 days, time per subject (and which subjects you haven't touched), when in the day you study, and a readiness bar per exam in the next 3 weeks. Your exams (countdowns, readiness, clashes), flashcards and marks are on the same tab.
 
+**Marks charts** (Study → Marks & grades)
+- Your internal % overall with your best and weakest subjects, internals per subject against your target, and **what each final needs**: green is comfortable, amber needs over 80%, red is out of reach even with full marks.
+- **By assessment:** the average for IA1 vs IA2 vs Lab… across subjects, and whether you're going up or down. **By semester:** your internals compared across semesters.
+
 **Attendance**
 - Overall and **per-subject %** against your minimum (65/75/80/85%).
 - Tells you how many classes you **can miss**, or how many you **must attend in a row** to get back above the line.

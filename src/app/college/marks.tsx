@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { MarksCharts } from '@/components/MarksCharts';
 import { Card, Field, KeyboardScroll, ListRow, ScreenHeader, SectionTitle } from '@/components/ui';
 import { useCollege } from '@/hooks/useCollege';
 import { useTheme } from '@/hooks/useTheme';
@@ -50,6 +51,8 @@ export default function MarksScreen() {
           </View>
         </View>
       </Card>
+
+      <MarksCharts college={college} />
 
       {college.subjects.map((subject) => {
         const entries = college.marks.filter((m) => m.subjectId === subject.id);
