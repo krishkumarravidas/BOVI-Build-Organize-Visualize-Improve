@@ -18,7 +18,8 @@ export interface ModeTab {
 export const MODE_TABS: Record<AppMode, ModeTab[]> = {
   college: [
     { name: 'classes', label: 'Classes', icon: 'school-outline', iconActive: 'school' },
-    { name: 'exams', label: 'Exams', icon: 'document-text-outline', iconActive: 'document-text' },
+    // Route stays 'exams' (deep links, widgets); the tab is the college focus mode + exams.
+    { name: 'exams', label: 'Study', icon: 'book-outline', iconActive: 'book' },
     { name: 'attendance', label: 'Attendance', icon: 'checkmark-done-outline', iconActive: 'checkmark-done' },
     { name: 'tasks', label: 'Tasks', icon: 'list-outline', iconActive: 'list' },
   ],

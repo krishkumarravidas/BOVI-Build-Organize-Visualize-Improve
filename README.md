@@ -238,6 +238,12 @@ A clock-style view of your day, inspired by radial planners.
 - **Start a new semester** (Classes → Semester): the current one is saved whole (subjects, timetable, attendance, exams, marks), and you start fresh, optionally keeping the same subjects and timetable.
 - **Switch** to any saved semester to look back or fix something, then switch back. Tasks, habits and projects aren't per-semester.
 
+**Study (focus mode for college)**
+- The **Study** tab (where Exams was) starts with a study timer: pick a subject (the one with the nearest exam comes first), tap one of that exam's **unrevised topics** as your goal, and choose 15 / 25 / 50 / 90 minutes.
+- **Full screen** shows just the countdown ring and your goal, and keeps the screen on.
+- Afterwards it asks what you covered, and if your goal was a topic, ticks it off as revised. That feeds exam readiness and today's planned revision session.
+- Shows study time today and this week, your study streak, minutes per subject, and recent sessions. Your exams (countdowns, readiness, clashes), flashcards and marks are on the same tab.
+
 **Attendance**
 - Overall and **per-subject %** against your minimum (65/75/80/85%).
 - Tells you how many classes you **can miss**, or how many you **must attend in a row** to get back above the line.

@@ -2,6 +2,9 @@
 
 A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
 
+### New in 1.8
+- **Focus mode for college.** A new **Study** tab (where Exams was) puts a study timer first. It suggests the subject with the nearest exam and that exam's unrevised topics as one-tap goals. **Full screen** shows just the countdown and your goal and keeps the screen on. Afterwards, note what you covered and tick the topic as revised. The tab also shows study time today and this week, your study streak, and all your exams with readiness, flashcards and marks.
+
 ### New in 1.7
 - **Courses.** Follow self-paced courses (Udemy, YouTube, books) like a college subject, from the Projects tab. Paste the curriculum to get sections and lessons, tick them off, and set weekly study times: they show on the calendar dial, where one tap marks the session done. A finish date tells you how many lessons a week you need and when you'll actually finish at your current pace.
 
