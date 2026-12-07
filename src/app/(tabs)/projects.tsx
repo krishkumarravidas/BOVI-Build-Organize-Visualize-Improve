@@ -13,6 +13,7 @@ import { activityByDay, daysSinceActive, featuredJam, jamHeadline, nudgeFor, str
 import { commitDays, projectRepo, repoKey } from '@/lib/github';
 import { Card, EmptyText, KeyboardScroll, ListRow, SectionTitle, shortDate } from '@/components/ui';
 import { useProjects } from '@/hooks/useProjects';
+import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { STATUS_LABEL, groupProjects, nextMilestone, taskProgress, type Project } from '@/lib/projects';
 
@@ -27,9 +28,9 @@ export default function ProjectsScreen() {
   const { projects, ready, toggleTask, state } = useProjects();
   const courses = state.courses ?? [];
   const activeCourses = courses.filter((x) => x.status === 'active');
-  const [courseNow] = useState(() => new Date());
+  const courseNow = useNow();
   const [cache] = useCommitCache();
-  const [now] = useState(() => Date.now());
+  const now = courseNow.getTime();
   if (!ready) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
   const today = toDateKey(new Date());
   const commitDaysFor = (p: Project) => {

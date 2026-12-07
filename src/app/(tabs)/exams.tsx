@@ -9,6 +9,7 @@ import { ReadinessBars, StudyBreakdown, StudyHeatmap, WeeklyTrend } from '@/comp
 import { EmptyText, KeyboardScroll, ListRow, SectionTitle, shortDate } from '@/components/ui';
 import { useCollege } from '@/hooks/useCollege';
 import { useProjects } from '@/hooks/useProjects';
+import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { countdownLabel, subjectName, upcomingExams } from '@/lib/college';
 import { topicProgress } from '@/lib/collegeStats';
@@ -24,8 +25,9 @@ export default function StudyTab() {
   const { subject } = useLocalSearchParams<{ subject?: string }>();
   const { college } = useCollege();
   const { state: projects } = useProjects();
-  const [now] = useState(() => Date.now());
-  const today = toDateKey(new Date());
+  const nowDate = useNow();
+  const now = nowDate.getTime();
+  const today = toDateKey(nowDate);
   const upcoming = upcomingExams(college, today);
   const past = college.exams.filter((e) => e.date < today).sort((a, b) => b.date.localeCompare(a.date));
 

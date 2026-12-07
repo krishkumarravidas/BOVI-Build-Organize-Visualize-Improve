@@ -12,6 +12,7 @@ import { useRotatingDial } from '@/hooks/useDialRotation';
 import { useHabits } from '@/hooks/useHabits';
 import { useProjects } from '@/hooks/useProjects';
 import { useHourlyScreenTime } from '@/hooks/useHourlyScreenTime';
+import { useNow } from '@/hooks/useNow';
 import { markSession } from '@/lib/courses';
 import { useSettings } from '@/hooks/useSettings';
 import { PhoneUseCard } from '@/components/PhoneUseCard';
@@ -39,9 +40,20 @@ const fmtTime = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', 
 export default function CalendarScreen() {
   const theme = useTheme();
   const { width, height: winH } = useWindowDimensions();
+  // Re-renders on focus, on returning to the app and at midnight, so "today" moves on by itself.
+  const today = toDateKey(useNow());
   const now = new Date();
-  const today = toDateKey(now);
-  const [day, setDay] = useState<DateKey>(today);
+  // The shown day follows today until you pick another one; going back to today follows again.
+  const [dayPicked, setDayPicked] = useState<DateKey | null>(null);
+  const day = dayPicked ?? today;
+  const setDay = useCallback(
+    (next: DateKey | ((d: DateKey) => DateKey)) =>
+      setDayPicked((prev) => {
+        const v = typeof next === 'function' ? next(prev ?? today) : next;
+        return v === today ? null : v;
+      }),
+    [today],
+  );
   const monday = weekStart(day);
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 

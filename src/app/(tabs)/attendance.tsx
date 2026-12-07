@@ -6,6 +6,7 @@ import { AttendanceButtons } from '@/components/AttendanceButtons';
 import { AttendanceRing, HistoryDots, MonthCalendar, StatTile, TargetBar, TrendBars, dayName } from '@/components/AttendanceViews';
 import { Card, Chip, ChipRow, EmptyText, KeyboardScroll, ListRow, SectionTitle, shortDate } from '@/components/ui';
 import { useCollege } from '@/hooks/useCollege';
+import { useNow } from '@/hooks/useNow';
 import { useTheme } from '@/hooks/useTheme';
 import { HISTORY_DAYS, byDay, classHistory, historyStats } from '@/lib/attendanceHistory';
 import { resolveDay } from '@/lib/college';
@@ -20,7 +21,7 @@ export default function AttendanceScreen() {
   const theme = useTheme();
   const c = useCollege();
   const { college } = c;
-  const [now] = useState(() => new Date());
+  const now = useNow();
   const today = toDateKey(now);
   const target = college.attendanceTarget;
   const { bySubject, overall } = attendanceBySubject(college);
@@ -30,8 +31,13 @@ export default function AttendanceScreen() {
 
   const [filter, setFilter] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const [selected, setSelected] = useState<DateKey | null>(today);
-  const [ym, setYm] = useState(() => ({ y: now.getFullYear(), m: now.getMonth() }));
+  // Until you pick a day or month, they follow today (so they move on when the date changes).
+  const [picked, setPicked] = useState<{ day: DateKey | null } | null>(null);
+  const selected = picked ? picked.day : today;
+  const setSelected = (day: DateKey | null) => setPicked({ day });
+  const [ymPicked, setYmPicked] = useState<{ y: number; m: number } | null>(null);
+  const ym = ymPicked ?? { y: now.getFullYear(), m: now.getMonth() };
+  const setYm = (fn: (cur: { y: number; m: number }) => { y: number; m: number }) => setYmPicked(fn(ym));
 
   // React Compiler memoizes these.
   const history = classHistory(college, now);

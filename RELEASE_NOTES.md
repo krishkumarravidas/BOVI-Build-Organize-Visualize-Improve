@@ -2,6 +2,9 @@
 
 A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
 
+### Fixed in 1.10.1
+- The attendance calendar and the calendar tab no longer stay on yesterday's date when BOVI was left open overnight. "Today" now moves on by itself at midnight and whenever you come back to the app.
+
 ### New in 1.10
 - **Marks charts.** Marks & grades now shows your internal % overall with your best and weakest subjects, internals per subject against your target, what each final needs (green comfortable, amber over 80%, red out of reach), your average per assessment (IA1 vs IA2…) and across semesters.
 
