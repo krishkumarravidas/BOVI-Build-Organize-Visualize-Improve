@@ -1,3 +1,4 @@
+import { sanitizeIpcc, type IpccMarks } from './ipcc';
 import { addDays, atTime, daysBetween, isValidDateKey, weekdayOf } from './dates';
 import { sanitizeLinks, type ResourceLink } from './links';
 import { parseReminderTime } from './reminders';
@@ -167,6 +168,8 @@ export interface CollegeState {
   attendanceBaseline?: Record<string, AttendanceBaseline>;
   /** Latest portal snapshot date applied (so a bundled snapshot is applied once). */
   attendanceSyncedAt?: DateKey;
+  /** IPCC marks per subject id (BMSIT 2025 scheme calculator; added later). */
+  ipcc?: Record<string, IpccMarks>;
   /** The semester the fields above belong to (added later; absent = one unnamed semester). */
   semester?: SemesterInfo;
   /** Earlier (or other) semesters, each with its own copy of the per-semester fields. */
@@ -183,7 +186,7 @@ export interface SemesterInfo {
 }
 
 /** Everything that belongs to one semester. Habits, tasks and projects are not per-semester. */
-export const SEMESTER_FIELDS = ['subjects', 'slots', 'changes', 'exams', 'events', 'attendance', 'assignments', 'marks', 'study', 'cards', 'attendanceBaseline', 'attendanceSyncedAt'] as const;
+export const SEMESTER_FIELDS = ['subjects', 'slots', 'changes', 'exams', 'events', 'attendance', 'assignments', 'marks', 'study', 'cards', 'attendanceBaseline', 'attendanceSyncedAt', 'ipcc'] as const;
 export type SemesterData = Pick<CollegeState, (typeof SEMESTER_FIELDS)[number]>;
 export interface StoredSemester extends SemesterInfo {
   data: SemesterData;
@@ -463,6 +466,7 @@ export function migrateCollege(value: unknown): CollegeState | null {
     ...(v.cards === undefined ? {} : { cards: Array.isArray(v.cards) ? v.cards : [] }),
     ...(v.attendanceBaseline && typeof v.attendanceBaseline === 'object' ? { attendanceBaseline: v.attendanceBaseline } : {}),
     ...(typeof v.attendanceSyncedAt === 'string' ? { attendanceSyncedAt: v.attendanceSyncedAt } : {}),
+    ipcc: sanitizeIpcc(v.ipcc),
     semester: sanitizeSemesterInfo(v.semester),
     pastSemesters: Array.isArray(v.pastSemesters) ? v.pastSemesters.flatMap((p) => sanitizeStored(p)) : undefined,
     attendanceTarget: typeof v.attendanceTarget === 'number' ? v.attendanceTarget : base.attendanceTarget,

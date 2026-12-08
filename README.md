@@ -248,6 +248,11 @@ A clock-style view of your day, inspired by radial planners.
 - Your internal % overall with your best and weakest subjects, internals per subject against your target, and **what each final needs**: green is comfortable, amber needs over 80%, red is out of reach even with full marks.
 - **By assessment:** the average for IA1 vs IA2 vs Lab… across subjects, and whether you're going up or down. **By semester:** your internals compared across semesters.
 
+**IPCC calculator** (Study → IPCC calculator; BMSIT, 2025 scheme, semester 3+)
+- Enter IA1, IA2 (/40), each lab experiment (/30), the lab test (/50), and SEE theory (/80) and lab (/50) per subject. Anything not entered yet shows as *pending*, never 0.
+- Shows CIE (/50), SEE (/50) and total (/100), and pass / fail against every rule: CIE ≥ 20, SEE ≥ 18, theory ≥ 28, scaled lab ≥ 7, total ≥ 40. Failing theory or lab shows grade F and *reappear for both*.
+- **SEE theory needed to pass:** the least theory mark that clears every rule, using your SEE lab mark, or assuming you just pass the lab if it isn't in yet. Also shows the SEE lab mark needed (18/50). No rounding is applied. Saved per subject and per semester.
+
 **Attendance**
 - Overall and **per-subject %** against your minimum (65/75/80/85%).
 - Tells you how many classes you **can miss**, or how many you **must attend in a row** to get back above the line.

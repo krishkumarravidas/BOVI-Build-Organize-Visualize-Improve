@@ -112,6 +112,7 @@ export default function StudyTab() {
       <Button title="Add exam" onPress={() => router.push({ pathname: '/college/exam/[id]', params: { id: 'new' } })} />
       <ListRow title="Flashcards" subtitle="Review cards due today" color={theme.primary} onPress={() => router.push('/college/cards')} />
       <ListRow title="Marks & grades" subtitle="IA marks and what you need in the final" color={theme.accent} onPress={() => router.push('/college/marks')} />
+      <ListRow title="IPCC calculator" subtitle="CIE, SEE, pass/fail and the SEE theory marks you need" color={theme.primary} onPress={() => router.push('/college/ipcc')} />
 
       {recent.length ? <SectionTitle>Recent study</SectionTitle> : null}
       {recent.map((s) => (

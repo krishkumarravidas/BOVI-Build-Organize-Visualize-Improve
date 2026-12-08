@@ -52,6 +52,7 @@ export default function MarksScreen() {
         </View>
       </Card>
 
+      <ListRow title="IPCC calculator" subtitle="BMSIT 2025 scheme: CIE, SEE, pass rules and the SEE marks you need" color={theme.primary} onPress={() => router.push('/college/ipcc')} />
       <MarksCharts college={college} />
 
       {college.subjects.map((subject) => {
