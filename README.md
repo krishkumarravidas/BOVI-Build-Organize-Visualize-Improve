@@ -9,6 +9,8 @@
   Android app · Expo SDK 58 · React Native 0.88 · TypeScript · local-first (no accounts, no servers)
 </p>
 
+<p align="center">Made by <a href="https://laziryu-games.vercel.app">Laziryu Games</a></p>
+
 <p align="center">
   <img src="docs/screenshots/01-calendar-morning.png" width="240" alt="Calendar, morning" />
   <img src="docs/screenshots/03-classes.png" width="240" alt="College classes" />
