@@ -171,6 +171,8 @@ h4 { font-size: 16px; margin: 0 0 6px; }
 .footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 14px; color: var(--muted); }
 .footer-inner { display: flex; justify-content: space-between; }
 .footer a { color: var(--muted); }
+.footer .studio { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.footer .studio img { height: 16px; width: auto; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {

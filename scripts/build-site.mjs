@@ -35,6 +35,7 @@ fs.mkdirSync(path.join(out, 'screenshots'), { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.copyFileSync(path.join(root, 'site/styles.css'), path.join(out, 'styles.css'));
 fs.copyFileSync(path.join(root, 'assets/icon.png'), path.join(out, 'icon.png'));
+fs.copyFileSync(path.join(root, 'assets/laziryu-dragon.svg'), path.join(out, 'laziryu-dragon.svg'));
 for (const f of fs.readdirSync(path.join(root, 'docs/screenshots'))) {
   if (f.endsWith('.png')) fs.copyFileSync(path.join(root, 'docs/screenshots', f), path.join(out, 'screenshots', f));
 }

@@ -5,7 +5,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/screenshots/**', 'assets/icon.png', 'app.json', 'src/lib/attendanceFormat.ts', 'scripts/build-site.mjs', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/screenshots/**', 'assets/icon.png', 'assets/laziryu-dragon.svg', 'app.json', 'src/lib/attendanceFormat.ts', 'scripts/build-site.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
