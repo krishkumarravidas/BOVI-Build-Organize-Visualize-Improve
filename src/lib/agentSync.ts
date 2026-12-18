@@ -1,7 +1,7 @@
 /**
  * Claude connector: what BOVI sends to your sync server (a read-only "agent snapshot" with the answers
  * already worked out: today's classes, how many you can miss, exam readiness...), and how it applies
- * the items Claude adds (tasks, assignments, exams, ideas) when they come back.
+ * the items Claude adds (tasks, assignments, exams, ideas, projects) when they come back.
  *
  * The server stores the snapshot and queues additions; it never needs BOVI's logic. Pure functions only.
  */
@@ -9,7 +9,7 @@ import { resolveDay, subjectName, type CollegeState, type Subject } from './coll
 import { attendanceBySubject, attendanceFor, semesterOutlook, topicProgress } from './collegeStats';
 import { addDays, daysBetween, isValidDateKey, toDateKey, weekdayOf } from './dates';
 import { habitsForDay, isCompleted } from './habits';
-import { addIdea, nextMilestone, sortedLog, type ProjectsState } from './projects';
+import { addIdea, nextMilestone, sortedLog, STATUS_ORDER, upsertProject, type LogEntry, type ProjectStatus, type ProjectsState } from './projects';
 import { examReadiness } from './readiness';
 import { consistency, coursePace, courseProgress, nextLesson } from './courses';
 import { currentSemester, semesterProgress } from './semesters';
@@ -195,7 +195,8 @@ export type InboxItem =
   | { id: string; kind: 'task'; title: string; date?: string; time?: string; notes?: string }
   | { id: string; kind: 'assignment'; title: string; due: string; subject?: string; notes?: string }
   | { id: string; kind: 'exam'; series: string; date: string; subject?: string; title?: string; start?: string; end?: string; room?: string; syllabus?: string }
-  | { id: string; kind: 'idea'; text: string };
+  | { id: string; kind: 'idea'; text: string }
+  | { id: string; kind: 'project'; name: string; status?: string; summary?: string; start?: string; end?: string; notes?: string };
 
 /** Keeps only well-formed items (the server is trusted, but the app never applies junk). */
 export function parseInbox(value: unknown): InboxItem[] {
@@ -213,6 +214,8 @@ export function parseInbox(value: unknown): InboxItem[] {
     else if (r.kind === 'exam' && str(r.series, 60) && str(r.date, 10))
       out.push({ id, kind: 'exam', series: str(r.series, 60)!, date: str(r.date, 10)!, subject: str(r.subject, 120), title: str(r.title), start: str(r.start, 5), end: str(r.end, 5), room: str(r.room, 60), syllabus: str(r.syllabus, 4000) });
     else if (r.kind === 'idea' && str(r.text, 1000)) out.push({ id, kind: 'idea', text: str(r.text, 1000)! });
+    else if (r.kind === 'project' && str(r.name, 120))
+      out.push({ id, kind: 'project', name: str(r.name, 120)!, status: str(r.status, 20), summary: str(r.summary, 200), start: str(r.start, 10), end: str(r.end, 10), notes: str(r.notes, 2000) });
   }
   return out;
 }
@@ -286,6 +289,26 @@ export function applyInbox(state: { college: CollegeState; habits: HabitState; p
           },
         ],
       };
+    } else if (item.kind === 'project') {
+      const status = (STATUS_ORDER as readonly string[]).includes(item.status ?? '') ? (item.status as ProjectStatus) : 'done';
+      if ((item.start && !isValidDateKey(item.start)) || (item.end && !isValidDateKey(item.end))) { reject(item.id, 'bad date'); continue; }
+      if (projects.projects.some((p) => p.id === id)) continue;
+      const log: LogEntry[] = [];
+      if (item.start && item.end && item.end !== item.start) {
+        log.push({ id: `${id}-start`, date: item.start, text: 'Started' });
+        log.push({ id: `${id}-end`, date: item.end, text: status === 'done' ? 'Finished' : 'Last worked on' });
+      } else if (item.start || item.end) {
+        log.push({ id: `${id}-day`, date: (item.start ?? item.end)!, text: 'Worked on' });
+      }
+      projects = upsertProject(projects, {
+        id,
+        name: item.name,
+        status,
+        ...(item.summary ? { summary: item.summary } : {}),
+        ...(item.notes ? { notes: item.notes } : {}),
+        tasks: [],
+        log,
+      });
     } else {
       if (projects.ideas.some((i) => i.id === id)) continue;
       projects = addIdea(projects, item.text, today, id);

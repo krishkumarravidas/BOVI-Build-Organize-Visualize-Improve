@@ -88,10 +88,10 @@ await test('initialize negotiates the protocol version; notifications get 202', 
   assert.equal((await s.rpc('nope/nope')).body.error.code, -32601);
 });
 
-await test('lists 12 tools with schemas and read/add hints', async () => {
+await test('lists 13 tools with schemas and read/add hints', async () => {
   const s = server();
   const tools = (await s.rpc('tools/list')).body.result.tools;
-  assert.equal(tools.length, 12);
+  assert.equal(tools.length, 13);
   for (const t of tools) {
     assert.match(t.name, /^bovi_[a-z_]+$/);
     assert.equal(t.inputSchema.type, 'object');
@@ -153,6 +153,10 @@ await test('add tools validate input', async () => {
   assert.match(unknown.text, /Data Structures/);
   assert.equal((await s.call('bovi_add_exam', { series: 'IA2', date: '2026-12-01', subject: 'DSA', start: '11:00', end: '10:00' })).error, true);
   assert.equal((await s.call('bovi_add_idea', { text: '  ' })).error, true);
+  assert.equal((await s.call('bovi_add_project', { name: ' ' })).error, true);
+  assert.equal((await s.call('bovi_add_project', { name: 'X', status: 'finished' })).error, true);
+  assert.equal((await s.call('bovi_add_project', { name: 'X', start: '2026-02-30' })).error, true);
+  assert.equal((await s.call('bovi_add_project', { name: 'X', start: '2026-12-05', end: '2026-12-01' })).error, true);
   assert.match((await s.call('bovi_pending')).text, /Nothing waiting/);
 });
 
@@ -163,17 +167,19 @@ await test('additions queue up, reach the app on sync, and clear once handled', 
   assert.equal((await s.call('bovi_add_assignment', { title: 'Lab record', due: '2026-11-20', subject: 'dsa' })).error, false);
   assert.equal((await s.call('bovi_add_exam', { series: 'IA2', date: '2026-12-01', subject: 'CS305', start: '09:30' })).error, false);
   assert.equal((await s.call('bovi_add_idea', { text: 'Train rhythm game' })).error, false);
-  assert.match((await s.call('bovi_pending')).text, /4 item\(s\) waiting/);
+  assert.match((await s.call('bovi_add_project', { name: 'ClassForge', summary: 'UE5 plugin', start: '2026-12-05', end: '2026-12-16' })).text, /Queued: project "ClassForge" \(2026-12-05 to 2026-12-16\)/);
+  assert.match((await s.call('bovi_pending')).text, /5 item\(s\) waiting/);
 
   const first = await (await s.sync({ snapshot, handled: [] })).json();
-  assert.deepEqual(first.inbox.map((i: { kind: string }) => i.kind), ['task', 'assignment', 'exam', 'idea']);
+  assert.deepEqual(first.inbox.map((i: { kind: string }) => i.kind), ['task', 'assignment', 'exam', 'idea', 'project']);
+  assert.equal(first.inbox[4].status, 'done');
   assert.equal(first.inbox[0].time, '07:30');
   // Subject names are normalised to BOVI's own names.
   assert.equal(first.inbox[1].subject, 'Data Structures & Algorithms');
   assert.equal(first.inbox[2].subject, 'Data Structures & Algorithms');
 
   const second = await (await s.sync({ snapshot, handled: [first.inbox[0].id, first.inbox[1].id] })).json();
-  assert.equal(second.inbox.length, 2);
+  assert.equal(second.inbox.length, 3);
   const third = await (await s.sync({ snapshot, handled: second.inbox.map((i: { id: string }) => i.id) })).json();
   assert.equal(third.inbox.length, 0);
 });

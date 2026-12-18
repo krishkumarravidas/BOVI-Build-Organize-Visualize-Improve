@@ -1,6 +1,6 @@
 # Connect BOVI to Claude
 
-Ask Claude things like *"can I skip Friday's DSA class?"*, *"what's due this week?"* or *"how ready am I for IA2?"*, and let it add tasks, assignments, exams and ideas to BOVI.
+Ask Claude things like *"can I skip Friday's DSA class?"*, *"what's due this week?"* or *"how ready am I for IA2?"*, and let it add tasks, assignments, exams, ideas and projects to BOVI.
 
 BOVI has no servers of its own, so this works through **your own small server**. It's free, takes about five minutes to set up once, and only you have the key.
 
@@ -16,7 +16,7 @@ BOVI on your phone ──sync──▶ your server (Cloudflare, free) ◀──c
 | Timetable, including one-off changes | Assignments |
 | Attendance per subject, and how many classes you can still miss | Exams |
 | Exams with syllabus, topics left and readiness | Ideas |
-| Assignments, tasks and today's habits | |
+| Assignments, tasks and today's habits | Projects (with the dates you worked on them) |
 | Projects, milestones, ideas | |
 
 Claude **can't edit or delete** anything in BOVI. Items it adds wait on your server and appear in BOVI the next time the app syncs.
@@ -75,6 +75,6 @@ You need a computer with [Node.js](https://nodejs.org) 20 or newer, and a free [
 The server is a single Cloudflare Worker with one Durable Object (`server/src`):
 
 - `POST /sync`: the app sends its snapshot (`Authorization: Bearer <key>`) and gets back the items Claude added. It acknowledges them on the next sync.
-- `POST /mcp/<key>`: an MCP server (Streamable HTTP, stateless JSON responses) with 12 tools: `bovi_overview`, `bovi_timetable`, `bovi_attendance`, `bovi_exams`, `bovi_tasks`, `bovi_projects`, `bovi_snapshot`, `bovi_pending`, `bovi_add_task`, `bovi_add_assignment`, `bovi_add_exam` and `bovi_add_idea`.
+- `POST /mcp/<key>`: an MCP server (Streamable HTTP, stateless JSON responses) with 13 tools: `bovi_overview`, `bovi_timetable`, `bovi_attendance`, `bovi_exams`, `bovi_tasks`, `bovi_projects`, `bovi_snapshot`, `bovi_pending`, `bovi_add_task`, `bovi_add_assignment`, `bovi_add_exam`, `bovi_add_idea` and `bovi_add_project`.
 
 Run the tests with `npm test`, and run locally with `npm run dev` (put `BOVI_SECRET=...` in `server/.dev.vars`). The app builds the snapshot in `src/lib/agentSync.ts`, so the server needs none of BOVI's logic.
