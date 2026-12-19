@@ -6,7 +6,7 @@
 
 export type Snapshot = Record<string, unknown>;
 
-export type InboxItem = { id: string; kind: 'task' | 'assignment' | 'exam' | 'idea'; createdAt: number } & Record<string, unknown>;
+export type InboxItem = { id: string; kind: 'task' | 'assignment' | 'exam' | 'idea' | 'project'; createdAt: number } & Record<string, unknown>;
 
 export interface KV {
   get<T>(key: string): Promise<T | undefined>;

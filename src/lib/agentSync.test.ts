@@ -105,6 +105,27 @@ describe('applyInbox', () => {
     expect(r.projects.ideas[0].text).toBe('Puzzle game with mirrors');
   });
 
+  it('adds projects with their dates as devlog entries', () => {
+    const items = parseInbox([
+      { id: 'p', kind: 'project', name: 'ClassForge', summary: 'UE5 plugin', status: 'done', start: '2026-12-05', end: '2026-12-16', notes: 'Plugins/ClassForge' },
+      { id: 'q', kind: 'project', name: 'Portfolio', status: 'active', end: '2026-12-16' },
+      { id: 'r', kind: 'project', name: 'Odd status', status: 'whatever' },
+      { id: 's', kind: 'project', name: 'Bad', start: '2026-13-01' },
+    ]);
+    const r = applyInbox(state(), items, TODAY);
+    expect(r.added).toEqual(['p', 'q', 'r']);
+    expect(r.rejected.map((x) => x.id)).toEqual(['s']);
+    const p = r.projects.projects.find((x) => x.name === 'ClassForge')!;
+    expect(p).toMatchObject({ id: 'claude-p', status: 'done', summary: 'UE5 plugin', notes: 'Plugins/ClassForge' });
+    expect(p.log.map((l) => [l.date, l.text])).toEqual([['2026-12-05', 'Started'], ['2026-12-16', 'Finished']]);
+    const q = r.projects.projects.find((x) => x.name === 'Portfolio')!;
+    expect(q.status).toBe('active');
+    expect(q.log.map((l) => [l.date, l.text])).toEqual([['2026-12-16', 'Worked on']]);
+    expect(r.projects.projects.find((x) => x.name === 'Odd status')!.status).toBe('done');
+    const again = applyInbox({ ...state(), projects: r.projects }, items.slice(0, 1), TODAY);
+    expect(again.projects.projects.filter((x) => x.name === 'ClassForge')).toHaveLength(1);
+  });
+
   it('adds each item once, even if it is delivered twice', () => {
     const items = parseInbox([{ id: 'x', kind: 'task', title: 'Once' }]);
     const first = applyInbox(state(), items, TODAY);

@@ -380,7 +380,49 @@ const addIdea: Tool = {
   },
 };
 
-export const TOOLS: Tool[] = [overview, timetable, attendance, exams, tasks, projects, everything, pending, addTask, addAssignment, addExam, addIdea];
+const PROJECT_STATUSES = ['active', 'long-term', 'planned', 'concept', 'paused', 'parked', 'decide', 'done'] as const;
+
+const addProject: Tool = {
+  name: 'bovi_add_project',
+  title: 'Add a project',
+  description:
+    "Adds a side project to BOVI's projects tab (the user's second tab, e.g. \"Game dev\"). Good for recording past work: give the dates it was worked on as start and end, and they become dated devlog entries on the project. status defaults to \"done\".",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      name: strProp('Project name'),
+      status: { type: 'string', enum: [...PROJECT_STATUSES], description: 'Optional status (default: done)' },
+      summary: strProp('Optional one-line description, e.g. "UE5 editor plugin"'),
+      start: strProp('Optional first day worked on it, YYYY-MM-DD'),
+      end: strProp('Optional last day worked on it, YYYY-MM-DD'),
+      notes: strProp('Optional details, e.g. where the files or repo are'),
+    },
+    required: ['name'],
+    additionalProperties: false,
+  },
+  annotations: ADD,
+  async run(a, ctx) {
+    const name = s(a.name).trim();
+    if (!name) return text('A project needs a name.', true);
+    const status = s(a.status).trim() || 'done';
+    if (!(PROJECT_STATUSES as readonly string[]).includes(status)) return text(`"${status}" isn't a status. Use one of: ${PROJECT_STATUSES.join(', ')}.`, true);
+    const dates: Record<string, string> = {};
+    for (const k of ['start', 'end'] as const) {
+      const v = s(a[k]).trim();
+      if (!v) continue;
+      if (!isRealDate(v)) return text(`"${v}" isn't a date; use YYYY-MM-DD.`, true);
+      dates[k] = v;
+    }
+    if (dates.start && dates.end && dates.end < dates.start) return text('The end date must not be before the start date.', true);
+    const item: Json = { kind: 'project', name: name.slice(0, 120), status, ...dates };
+    if (s(a.summary).trim()) item.summary = s(a.summary).trim().slice(0, 200);
+    if (s(a.notes).trim()) item.notes = s(a.notes).trim().slice(0, 2000);
+    const span = dates.start && dates.end && dates.start !== dates.end ? ` (${dates.start} to ${dates.end})` : dates.start || dates.end ? ` (${dates.start ?? dates.end})` : '';
+    return queue(ctx, item as Omit<InboxItem, 'id' | 'createdAt'>, `project "${name}"${span}`);
+  },
+};
+
+export const TOOLS: Tool[] = [overview, timetable, attendance, exams, tasks, projects, everything, pending, addTask, addAssignment, addExam, addIdea, addProject];
 
 export function listTools() {
   return TOOLS.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations: { title, ...annotations } }));
