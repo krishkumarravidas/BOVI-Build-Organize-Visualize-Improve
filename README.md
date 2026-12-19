@@ -392,7 +392,7 @@ How they stay in sync:
 
 ## Connect to Claude
 
-Ask Claude about your timetable, attendance, exams and tasks, and let it add tasks, assignments, exams and ideas to BOVI. This works through a small private server that you deploy to your own free Cloudflare account with one command (`cd server && npm install && npm run setup`). It's off unless you set it up.
+Ask Claude about your timetable, attendance, exams and tasks, and let it add tasks, assignments, exams, ideas and projects to BOVI. This works through a small private server that you deploy to your own free Cloudflare account with one command (`cd server && npm install && npm run setup`). It's off unless you set it up.
 
 Full guide: [docs/claude-connector.md](docs/claude-connector.md).
 

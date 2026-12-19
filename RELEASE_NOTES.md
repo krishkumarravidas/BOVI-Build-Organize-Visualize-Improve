@@ -2,6 +2,9 @@
 
 A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
 
+### New in 1.12
+- Claude connector: Claude can now **add projects** to your projects tab, including past ones with the dates you worked on them (they become devlog entries). Update your server too: `git pull`, then `npx.cmd wrangler deploy` in `server`.
+
 ### New in 1.11
 - **IPCC calculator** (BMSIT, 2025 scheme, semester 3+), under Study and Marks & grades. Enter your IA, lab experiment, lab test and SEE marks per subject to see CIE, SEE and total, pass / fail against every rule (with *F, reappear for both* when theory or lab fails), and the SEE theory marks you need to pass. Marks you don't have yet show as pending, never 0.
 
