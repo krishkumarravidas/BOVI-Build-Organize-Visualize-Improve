@@ -20,10 +20,11 @@ export function useUsageColor() {
   return (level: UsageLevel) => (level === 'heavy' ? theme.danger : level === 'medium' ? theme.warn : theme.muted);
 }
 
-export function PhoneUseCard({ data, startMin, isToday, limitMin }: { data: HourlyScreenTime; startMin: number; isToday: boolean; limitMin: number | null }) {
+/** Phone use for a day, six hours at a time (arrows move the window); starts on the hours around now. */
+export function PhoneUseCard({ data, isToday, limitMin }: { data: HourlyScreenTime; isToday: boolean; limitMin: number | null }) {
   const theme = useTheme();
   const color = useUsageColor();
-  const startHour = Math.floor(startMin / 60);
+  const [startHour, setStartHour] = useState(() => Math.min(18, Math.max(0, Math.floor(new Date().getHours() / 6) * 6)));
   const [picked, setPicked] = useState<{ window: number; hour: number } | null>(null);
 
   if (data.status === 'unavailable') return null;
@@ -32,8 +33,8 @@ export function PhoneUseCard({ data, startMin, isToday, limitMin }: { data: Hour
       <Pressable onPress={() => router.push('/screen-time')} accessibilityRole="button" style={[styles.card, styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Ionicons name="phone-portrait-outline" size={20} color={theme.muted} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: theme.text, fontWeight: '600' }}>See your phone use on the dial</Text>
-          <Text style={{ color: theme.muted, fontSize: 13 }}>Turn on Usage access and the outer ring shows how much you used your phone each hour.</Text>
+          <Text style={{ color: theme.text, fontWeight: '600' }}>See your phone use by the hour</Text>
+          <Text style={{ color: theme.muted, fontSize: 13 }}>Turn on Usage access and BOVI shows how much you used your phone each hour.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={theme.muted} />
       </Pressable>
@@ -41,21 +42,29 @@ export function PhoneUseCard({ data, startMin, isToday, limitMin }: { data: Hour
   }
 
   const w = windowUsage(data.hours, startHour, 6);
-  if (!w.hours.length) return null;
+  if (!data.hours.length) return null;
   const dayTotal = data.hours.reduce((a, h) => a + h.minutes, 0);
   const limit = isToday ? limitStatus(dayTotal * 60_000, limitMin) : null;
   // The picked bar only sticks while the dial stays on the same window.
   const selHour = picked && picked.window === startHour ? picked.hour : w.busiest?.hour ?? null;
   const sel = w.hours.find((h) => h.hour === selHour);
-  const first = w.hours[0].hour;
-  const last = w.hours[w.hours.length - 1].hour + 1;
+  const first = startHour;
+  const last = startHour + 6;
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.head}>
-        <Text style={[styles.overline, { color: theme.muted }]}>
-          PHONE USE · {hourLabel(first)}–{hourLabel(last)}
-        </Text>
+        <View style={styles.row}>
+          <Pressable onPress={() => setStartHour((h) => Math.max(0, h - 6))} disabled={startHour === 0} hitSlop={8} accessibilityRole="button" accessibilityLabel="Earlier hours">
+            <Ionicons name="chevron-back" size={16} color={startHour === 0 ? theme.border : theme.muted} />
+          </Pressable>
+          <Text style={[styles.overline, { color: theme.muted }]}>
+            PHONE USE · {hourLabel(first)}–{hourLabel(last)}
+          </Text>
+          <Pressable onPress={() => setStartHour((h) => Math.min(18, h + 6))} disabled={startHour === 18} hitSlop={8} accessibilityRole="button" accessibilityLabel="Later hours">
+            <Ionicons name="chevron-forward" size={16} color={startHour === 18 ? theme.border : theme.muted} />
+          </Pressable>
+        </View>
         <Text style={[styles.total, { color: theme.text }]}>{w.totalMin ? min(w.totalMin) : 'None'}</Text>
       </View>
       <Text style={{ color: limit?.over ? theme.danger : theme.muted, fontSize: 13 }}>
@@ -105,9 +114,9 @@ export function PhoneUseCard({ data, startMin, isToday, limitMin }: { data: Hour
         <Text style={{ color: theme.muted, fontSize: 13 }}>Most used here: {w.topApps.map((a) => `${a.label} ${formatDuration(a.foregroundMs)}`).join(' · ')}</Text>
       ) : null}
 
-      {/* Legend: explains the dial's outer ring */}
+      {/* Legend for the bar colours */}
       <View style={styles.legend}>
-        <Text style={{ color: theme.muted, fontSize: 12 }}>Outer ring of the dial:</Text>
+        <Text style={{ color: theme.muted, fontSize: 12 }}>Per hour:</Text>
         {(['light', 'medium', 'heavy'] as const).map((l) => (
           <View key={l} style={styles.legendItem}>
             <View style={[styles.swatch, { backgroundColor: color(l) }]} />
@@ -126,7 +135,7 @@ export function PhoneUseCard({ data, startMin, isToday, limitMin }: { data: Hour
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   overline: { fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   total: { fontSize: 20, fontWeight: '800' },

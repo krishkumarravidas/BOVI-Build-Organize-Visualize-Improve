@@ -6,19 +6,19 @@
   android:gravity="center_vertical"
   android:minHeight="24dp"
   android:orientation="horizontal"
-  android:paddingTop="2dp"
-  android:paddingBottom="2dp">
+  android:paddingTop="4dp"
+  android:paddingBottom="4dp">
   <FrameLayout
     android:id="@+id/bw_bar"
     android:layout_width="4dp"
     android:layout_height="18dp"
-    android:background="#F2F2F2" />
+    android:background="@color/bw_text" />
   <TextView
     android:id="@+id/bw_row_time"
     android:layout_width="62dp"
     android:layout_height="wrap_content"
     android:text=""
-    android:textColor="#9B9B9B"
+    android:textColor="@color/bw_muted"
     android:textSize="12sp"
     android:maxLines="1"
     android:ellipsize="end"
@@ -28,7 +28,7 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:text=""
-    android:textColor="#F2F2F2"
+    android:textColor="@color/bw_text"
     android:textSize="14sp"
     android:textStyle="bold"
     android:maxLines="1"
@@ -39,7 +39,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:text=""
-    android:textColor="#9B9B9B"
+    android:textColor="@color/bw_muted"
     android:textSize="12sp"
     android:maxLines="1"
     android:ellipsize="end"

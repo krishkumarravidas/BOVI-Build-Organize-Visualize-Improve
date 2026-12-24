@@ -221,6 +221,8 @@ object WidgetStore {
   }
 
   private fun update(context: Context, manager: AppWidgetManager, kind: WidgetKind, id: Int, data: JSONObject?, now: Long) {
+    // Light or dark, as the phone is now.
+    Ui.load(context)
     val views = try {
       kind.render(context, manager, id, data, now)
     } catch (e: Exception) {

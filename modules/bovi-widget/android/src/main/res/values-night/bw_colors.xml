@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="bw_bg">#151515</color>
+  <color name="bw_stroke">#1FFFFFFF</color>
+  <color name="bw_surface">#242424</color>
+  <color name="bw_text">#F2F2F2</color>
+  <color name="bw_soft">#CFCFCF</color>
+  <color name="bw_muted">#9B9B9B</color>
+  <color name="bw_primary">#F2F2F2</color>
+  <color name="bw_on_primary">#0A0A0A</color>
+  <color name="bw_accent">#7CC4A1</color>
+  <color name="bw_on_accent">#0A0A0A</color>
+  <color name="bw_danger">#EE7A74</color>
+  <color name="bw_warn">#D9B35E</color>
+  <color name="bw_track">#2E2E2E</color>
+  <color name="bw_check">#8A8A8A</color>
+</resources>
