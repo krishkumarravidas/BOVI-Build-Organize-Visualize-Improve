@@ -12,7 +12,7 @@
 <p align="center"><a href="https://laziryu-games.vercel.app"><img src="assets/laziryu-dragon.svg" height="20" alt="" align="absmiddle"></a> Made by <a href="https://laziryu-games.vercel.app">Laziryu Games</a></p>
 
 <p align="center">
-  <img src="docs/screenshots/01-calendar-morning.png" width="240" alt="Calendar, morning" />
+  <img src="docs/screenshots/01-calendar-morning.png" width="240" alt="Calendar: month and today's schedule" />
   <img src="docs/screenshots/03-classes.png" width="240" alt="College classes" />
   <img src="docs/screenshots/08-projects.png" width="240" alt="Projects" />
 </p>
@@ -199,21 +199,12 @@ Rules:
 
 ### Universal calendar
 
-A clock-style view of your day, inspired by radial planners.
+A plain month calendar with your day underneath, so it works the way you expect a calendar to.
 
-- **Half clock dial** anchored to the right edge. The visible half covers **6 hours**, titled *"Your morning"*, *"Your afternoon"* and so on.
-- **Rotate it:** drag around the dial to spin through the day, like turning a real clock. Clockwise goes back in time, anticlockwise forward, and it snaps to the nearest 15 minutes when you let go. Hour numbers, ticks and arcs all move with it. **Keep turning past midnight and it carries on into the next (or previous) day**: the date at the top changes, and midnight is marked with the day's name. Touching the rings rotates the dial; touching anywhere else scrolls the page. A tap without moving opens (or ticks) whatever is under your finger.
-- Today opens with **now in the middle**. Chips on the left animate the dial to **Now**, Night (0–6), Morning (6–12), Afternoon (12–18) or Evening (18–24).
-- **Three rings**, inside to outside:
-  - **LIFE:** schedule blocks (gym, sleep…), **timed tasks**, and **habits as dots** you tap to tick.
-  - **COLLEGE:** classes (in subject colours), exams (red) and revision sessions (teal).
-  - **EVENTS:** events from the calendars on your phone, including Google Calendar.
-- Items are **arcs sized by duration**, with labels curving along them. Overlapping items share a ring side by side, and overlaps are outlined in red.
-- **Phone use per hour** shows as ticks around the outer edge (red for 30+ minutes in an hour).
-- A **red hand** shows the current time.
-- **Tasks:** one-off things to do on a day. Type one into **+ Add a task** in the to-do list, or use the clock button (or **+ → Task**) to give it a time, a length (15 min – 2 h) and a reminder. Timed tasks sit on the LIFE ring; tap to tick, long-press to edit. Unfinished untimed tasks carry over to today (marked with their original day) instead of disappearing, and open tasks appear in the morning briefing.
-- Below the dial: an **exam banner** (within 3 days), a **to-do list** (tasks, untimed habits, assignments due, all-day events, project items due), and a readable **list of everything in the period** (tap to open or tick).
-- Bottom row: the **week's days, each ringed by that day's progress** (habits, revision and assignments done). Arrows change week.
+- **Month view:** tap a day to see it; the arrows change the month. Dots under a day show what's on it: **red** for an exam, **dark** for something due (an assignment or an open task), **green** for an event, revision session or course session. Classes and habits repeat every week, so they don't get dots. Today is circled in red.
+- **Schedule:** the picked day's classes (in subject colours), exams, revision, course sessions, timed tasks and habits, and events from the calendars on your phone (including Google Calendar), each with its start and end time. What's on right now is highlighted. Tap to open or tick; long-press a task to edit it.
+- **To do:** tasks, untimed habits, assignments due and project items due that day. Type into **+ Add a task**, or use the clock button (or **+ → Task**) to give it a time, a length (15 min – 2 h) and a reminder. Unfinished tasks from earlier days, timed or not, carry over to today (marked with their original day) instead of disappearing, and open tasks appear in the morning briefing.
+- An **exam banner** within 3 days of an exam, and a **phone use** card (six hours at a time).
 - **+ button:** add a task, a habit, a one-off class, an assignment, an exam, a schedule block, a project, a devlog entry or an idea.
 
 ### College mode
@@ -279,7 +270,7 @@ The second tab set is called **Projects** by default; rename it in setup or *Set
 **Courses** (Projects tab → *Courses*)
 - Follow self-paced courses (Udemy, YouTube series, a book) the way you'd follow a college subject.
 - **Paste the curriculum** and it becomes sections and lessons. It understands lines like *Section 2: Blueprints*, numbering, and durations like *12:34* or *15 min*. Tick lessons as you go; *Up next* always shows the next one.
-- **Weekly study times** work like a timetable: they appear on the calendar dial, and tapping one marks the session done. Missed ones show under *Did you study?* with Done / Skipped, so you see the % of sessions you kept and your streak.
+- **Weekly study times** work like a timetable: they appear on the calendar, and tapping one marks the session done. Missed ones show under *Did you study?* with Done / Skipped, so you see the % of sessions you kept and your streak.
 - **Pace:** set a finish date to see how many lessons a week you need, how many you're actually doing, and when you'll finish at that pace.
 - Optionally link a course to a project. Claude sees your courses through the connector.
 
@@ -315,14 +306,14 @@ The second tab set is called **Projects** by default; rename it in setup or *Set
 
 ### Habits, schedule blocks and reminders
 
-- **Habits:** pick days and an optional reminder time, see streaks (current and best) and history. Timed habits appear as dots on the dial; untimed ones go in the to-do list.
+- **Habits:** pick days and an optional reminder time, see streaks (current and best) and history. Timed habits appear in the day's schedule; untimed ones go in the to-do list.
 - **Schedule blocks:** recurring time like gym, sleep or study, with overnight support (23:00–07:00 shows "From 11 PM" and "Until 7 AM"), and an optional reminder at the start.
 - **Reminders** run on-device through Android notifications: habits, blocks, exams, assignments and focus-session end. One switch turns them all off. Exam and assignment reminders have their own switch.
 
 ### Screen time
 
 - Today's total, **top apps**, a **7-day chart**, and an optional **daily limit** (1–6 h) with an over-limit warning.
-- Hour-by-hour usage appears on the calendar dial's **outer ring**: grey under 15 min, amber 15–30 min, red 30+ min. A **Phone use** card under the dial explains it for the hours you're looking at: the total, today against your limit, minutes per hour, the busiest hour and which apps took it (tap an hour for its top apps).
+- A **Phone use** card on the calendar shows hour-by-hour use, six hours at a time (grey under 15 min, amber 15–30 min, red 30+ min): the total, today against your limit, the busiest hour and which apps took it (tap an hour for its top apps).
 - Uses Android's **Usage access** permission (the app walks you through granting it). The data never leaves the phone.
 
 ### Share to BOVI
@@ -367,12 +358,14 @@ Ten widgets. Add them from **Settings → Widgets** (one tap, then confirm), or 
 | **Attendance** | 4×3 | Once a class starts it asks *"Were you in DSA?"* with ✓ / ✗. Below that, a bunk meter per subject (worst first): *"82% · can skip 2"*, or *"64% · attend 3"* in red. |
 | **Projects** | 4×2 | The selected project (‹ › to switch), its next milestone and progress, last devlog, and focus time today. **Start/Stop a focus session** (25 / 45 / 60 min, tap the minutes to change) with a live countdown, plus a **+ Idea** button that opens a small capture box and returns you to the home screen. |
 | **Today** | 4×3 | Every class today with its room. Cancelled classes are struck through, changed ones are tagged, and the one on now is highlighted. Assignments due get a tick. Once today is done it shows tomorrow. |
-| **Dial** | 2×3 | The calendar dial in miniature: 12 hours on a clock face in the same three rings, with the time hand and what's on now or next in the middle. Widgets can't follow a spinning finger, so **◀ ▶ turn it 3 hours at a time**, back to today's midnight and forward through the next two days. Tap the label to jump back to now; it also returns to now by itself after 30 idle minutes. |
+| **Dial** | 2×3 | A clock face of your day: 12 hours in three rings (life, college, events), with the time hand and what's on now or next in the middle. Widgets can't follow a spinning finger, so **◀ ▶ turn it 3 hours at a time**, back to today's midnight and forward through the next two days. Tap the label to jump back to now; it also returns to now by itself after 30 idle minutes. |
 | **Exam countdown** | 2×2 | Days to the next exam (amber within 3 days, red within 1) and how many syllabus topics you've revised. |
-| **Week rings** | 4×1 | This week's progress rings, like the calendar screen. |
+| **Week rings** | 4×1 | This week's days, each ringed by that day's progress (habits, revision and assignments done). |
 | **Screen time** | 3×2 | Today's total against your daily limit (amber near it, red over it) and your top apps. It reads straight from Android, so it's always current. |
 | **Glance** | 4×1 | One slim line: *NOW DSA · till 9:30 · 502*, *NEXT Java 10:30*, or your focus session in your projects mode. |
 | **BOVI** | 4×2 | The original widget: class now or next, next exam, habits. It follows the COLLEGE / PROJECTS switch: in projects mode it shows the running focus session or your next milestone. |
+
+All widgets follow your phone's light or dark mode, with the launcher's own rounded corners on Android 12 and later.
 
 How they stay in sync:
 - Taps on a widget (ticks, attendance, focus start/stop, assignments) show up on the widget immediately. They're saved to the app's data the next time BOVI runs, at the exact time you tapped. If BOVI is already open, they're saved straight away.
@@ -404,7 +397,7 @@ Full guide: [docs/claude-connector.md](docs/claude-connector.md).
 
 | | | |
 |:-:|:-:|:-:|
-| <img src="docs/screenshots/01-calendar-morning.png" width="230"/><br/>Calendar: morning | <img src="docs/screenshots/02-calendar-afternoon.png" width="230"/><br/>Calendar: afternoon | <img src="docs/screenshots/15-calendar-light.png" width="230"/><br/>Light theme |
+| <img src="docs/screenshots/01-calendar-morning.png" width="230"/><br/>Calendar: month | <img src="docs/screenshots/02-calendar-afternoon.png" width="230"/><br/>Calendar: the day's schedule and to-dos | <img src="docs/screenshots/15-calendar-light.png" width="230"/><br/>Light theme |
 | <img src="docs/screenshots/03-classes.png" width="230"/><br/>Classes | <img src="docs/screenshots/04-exams.png" width="230"/><br/>Exams & clashes | <img src="docs/screenshots/07-revision-planner.png" width="230"/><br/>Revision planner |
 | <img src="docs/screenshots/05-attendance.png" width="230"/><br/>Attendance | <img src="docs/screenshots/06-tasks.png" width="230"/><br/>Tasks | <img src="docs/screenshots/12-settings.png" width="230"/><br/>⚙ hub & settings |
 | <img src="docs/screenshots/08-projects.png" width="230"/><br/>Projects | <img src="docs/screenshots/09-focus.png" width="230"/><br/>Focus timer | <img src="docs/screenshots/10-devlog.png" width="230"/><br/>Devlog |
@@ -522,9 +515,9 @@ src/
     college/                class change, extra class, timetable, subjects, exam & assignment editors, marks, events…
     habit/ schedule/ project/   editors
     settings.tsx habits.tsx screen-time.tsx insights.tsx backup.tsx add.tsx history.tsx
-  components/               TopBar, BottomBar, RadialDay, DayRings, FocusTimer, ui kit…
+  components/               TopBar, BottomBar, MonthCalendar, FocusTimer, ui kit…
   hooks/                    Stores (habits, college, projects, settings) + sync hooks (reminders, widget)
-  lib/                      Pure domain logic + tests (college, schedule, timeline, radial, studyPlan, …)
+  lib/                      Pure domain logic + tests (college, schedule, timeline, calendarMonth, studyPlan, …)
   lib/__fixtures__/demo.ts  Fictional demo data used only by tests (never shipped in the app)
   theme/                    Colours (WCAG AA), contrast helpers
 modules/

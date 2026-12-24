@@ -1,6 +1,11 @@
 ## BOVI — Build · Organize · Visualize · Improve
 
-A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
+A planner for college students and their own projects, built around a simple month calendar. Android only. No account, no ads, no servers: everything stays on your phone.
+
+### New in 1.14
+- **A normal calendar.** The calendar tab is now a month view you already know how to use: tap a day to see its schedule (with start and end times, and what's on now highlighted) and its to-do list underneath. Dots mark exams (red), things due (dark) and events (green). The spinning dial is gone.
+- **Widgets follow your phone's light or dark mode**, use your launcher's rounded corners on Android 12+, and have roomier rows.
+- The phone-use card has its own arrows to move six hours at a time.
 
 ### New in 1.13
 - **Tasks tab shows your to-dos**, not just assignments: every open task, overdue first, with a tick to finish it. A timed task you missed now carries over to today instead of disappearing once its day has passed.
