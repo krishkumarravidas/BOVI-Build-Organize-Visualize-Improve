@@ -12,7 +12,8 @@ const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05
 const INSTRUCTIONS =
   "Tools for the user's BOVI planner (college timetable, attendance, exams, assignments, tasks, habits and side projects). " +
   'Read tools answer from the latest data the BOVI app synced; each answer says when that was. Dates are YYYY-MM-DD and times 24-hour HH:mm in the user\'s time zone. ' +
-  'Add tools queue new items that appear in BOVI the next time the app syncs; nothing can be deleted or edited through this connector.';
+  'Add, complete, edit, delete and set (attendance, marks, IPCC) tools queue a change that BOVI applies the next time the app syncs (when the user opens it). ' +
+  'Use ids from the read tools. bovi_pending shows what is still waiting and whether recent changes were applied or rejected.';
 
 type Json = Record<string, unknown>;
 
@@ -65,7 +66,12 @@ export async function route(req: Request, deps: Deps): Promise<Response> {
     }
     if (!body.snapshot || typeof body.snapshot !== 'object' || Array.isArray(body.snapshot)) return json({ error: 'Missing snapshot' }, 400);
     const handled = Array.isArray(body.handled) ? body.handled.filter((x): x is string => typeof x === 'string') : [];
-    const inbox = await deps.store().sync(body.snapshot as Json, handled, now());
+    const rejected = Array.isArray(body.rejected)
+      ? body.rejected
+          .filter((x): x is { id: string; reason: string } => !!x && typeof x === 'object' && typeof (x as Json).id === 'string' && typeof (x as Json).reason === 'string')
+          .map((x) => ({ id: x.id, reason: x.reason.slice(0, 300) }))
+      : [];
+    const inbox = await deps.store().sync(body.snapshot as Json, handled, now(), rejected);
     return json({ inbox, serverTime: now() }, 200, CORS);
   }
 

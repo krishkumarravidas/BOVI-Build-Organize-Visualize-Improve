@@ -1,3 +1,6 @@
+import { computeIpcc } from './ipcc';
+import { applyChange, parseChange, type ChangeItem } from './agentOps';
+import { applyRecord, parseRecord, type RecordItem } from './agentRecords';
 /**
  * Claude connector: what BOVI sends to your sync server (a read-only "agent snapshot" with the answers
  * already worked out: today's classes, how many you can miss, exam readiness...), and how it applies
@@ -152,8 +155,12 @@ export function buildAgentSnapshot({ college, habits, projects, projectsLabel, n
     events: college.events.filter((e) => e.endDate >= today).map((e) => ({ title: e.title, startDate: e.startDate, endDate: e.endDate, note: e.note ?? null })),
     studySessions: college.study.filter((s) => s.date >= today).map((s) => ({ title: s.title, date: s.date, start: s.start, end: s.end, done: s.done })),
     marks: college.marks.map((m) => ({ subject: subjectLabel(m.subjectId) ?? null, label: m.label, scored: m.scored, outOf: m.outOf })),
+    ipcc: Object.entries(college.ipcc ?? {}).map(([subjectId, m]) => {
+      const r = computeIpcc(m);
+      return { subject: subjectLabel(subjectId) ?? null, marks: m, cie: r.cie, see: r.see, total: r.total, status: r.status };
+    }),
     projects: projectList,
-    ideas: projects.ideas.slice(0, 50).map((i) => ({ text: i.text, date: i.createdAt })),
+    ideas: projects.ideas.slice(0, 50).map((i) => ({ id: i.id, text: i.text, date: i.createdAt })),
     courses: (projects.courses ?? []).map((c) => {
       const p = courseProgress(c);
       const pace = coursePace(c, now);
@@ -196,7 +203,9 @@ export type InboxItem =
   | { id: string; kind: 'assignment'; title: string; due: string; subject?: string; notes?: string }
   | { id: string; kind: 'exam'; series: string; date: string; subject?: string; title?: string; start?: string; end?: string; room?: string; syllabus?: string }
   | { id: string; kind: 'idea'; text: string }
-  | { id: string; kind: 'project'; name: string; status?: string; summary?: string; start?: string; end?: string; notes?: string };
+  | { id: string; kind: 'project'; name: string; status?: string; summary?: string; start?: string; end?: string; notes?: string }
+  | ChangeItem
+  | RecordItem;
 
 /** Keeps only well-formed items (the server is trusted, but the app never applies junk). */
 export function parseInbox(value: unknown): InboxItem[] {
@@ -216,6 +225,13 @@ export function parseInbox(value: unknown): InboxItem[] {
     else if (r.kind === 'idea' && str(r.text, 1000)) out.push({ id, kind: 'idea', text: str(r.text, 1000)! });
     else if (r.kind === 'project' && str(r.name, 120))
       out.push({ id, kind: 'project', name: str(r.name, 120)!, status: str(r.status, 20), summary: str(r.summary, 200), start: str(r.start, 10), end: str(r.end, 10), notes: str(r.notes, 2000) });
+    else if (r.kind === 'complete' || r.kind === 'update' || r.kind === 'delete') {
+      const change = parseChange(r, id);
+      if (change) out.push(change);
+    } else if (r.kind === 'attendance' || r.kind === 'mark' || r.kind === 'ipcc') {
+      const record = parseRecord(r, id);
+      if (record) out.push(record);
+    }
   }
   return out;
 }
@@ -244,7 +260,7 @@ export interface InboxResult {
  * Applies Claude's additions. Created items take the inbox id (prefixed), so an item delivered twice
  * (e.g. the acknowledgement was lost) is only added once.
  */
-export function applyInbox(state: { college: CollegeState; habits: HabitState; projects: ProjectsState }, items: readonly InboxItem[], today: DateKey): InboxResult {
+export function applyInbox(state: { college: CollegeState; habits: HabitState; projects: ProjectsState }, items: readonly InboxItem[], today: DateKey, now = Date.now()): InboxResult {
   let { college, habits, projects } = state;
   const handled: string[] = [];
   const added: string[] = [];
@@ -254,7 +270,15 @@ export function applyInbox(state: { college: CollegeState; habits: HabitState; p
   for (const item of items) {
     handled.push(item.id);
     const id = `claude-${item.id}`;
-    if (item.kind === 'task') {
+    if (item.kind === 'complete' || item.kind === 'update' || item.kind === 'delete') {
+      const r = applyChange({ college, habits, projects }, item, now, matchSubject);
+      if ('error' in r) { reject(item.id, r.error); continue; }
+      ({ college, habits, projects } = r.state);
+    } else if (item.kind === 'attendance' || item.kind === 'mark' || item.kind === 'ipcc') {
+      const r = applyRecord(college, item, matchSubject);
+      if ('error' in r) { reject(item.id, r.error); continue; }
+      college = r.college;
+    } else if (item.kind === 'task') {
       const date = item.date ?? today;
       if (!isValidDateKey(date)) { reject(item.id, `bad date ${date}`); continue; }
       if (item.time && !HHMM.test(item.time)) { reject(item.id, `bad time ${item.time}`); continue; }

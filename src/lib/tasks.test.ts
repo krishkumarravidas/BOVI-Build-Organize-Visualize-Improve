@@ -1,11 +1,12 @@
 import { dayShiftFor, periodOfWindow } from './radial';
 import { emptyState } from './habits';
+import type { HabitState } from './types';
 import { migrateState } from './storage';
 import { buildTimeline } from './timeline';
 import { buildBriefing } from './briefing';
 import { emptyCollege } from './college';
 import { emptyProjects } from './projects';
-import { missedTimed, openTasksOn, taskReminders, moveTodo, pruneTodos, removeTodo, setTodoDone, untimedTodos, upsertTodo } from './todos';
+import { allTodos, missedTimed, openTasksOn, taskReminders, moveTodo, pruneTodos, removeTodo, setTodoDone, untimedTodos, upsertTodo } from './todos';
 import type { Todo } from './types';
 
 const todo = (id: string, date: string, extra: Partial<Todo> = {}): Todo => ({ id, title: id, date, done: false, ...extra });
@@ -53,6 +54,36 @@ describe('tasks', () => {
     // Other days show only their own.
     expect(untimedTodos(s, '2026-11-20', '2026-11-17').map((x) => x.todo.id)).toEqual(['later']);
     expect(missedTimed({ ...s, todos: [todo('m', '2026-11-16', { time: '09:00' })] }, '2026-11-17').map((t) => t.id)).toEqual(['m']);
+  });
+
+  it('carries a missed timed task over to today (it used to vanish once its day passed)', () => {
+    // A task added through the Claude connector with a time, on a day that has passed.
+    const s: HabitState = { ...emptyState(), todos: [todo('review', '2026-12-17', { time: '17:00' }), todo('done-timed', '2026-12-17', { time: '09:00', done: true })] };
+    expect(untimedTodos(s, '2026-12-24', '2026-12-24').map((x) => [x.todo.id, x.overdue])).toEqual([['review', true]]);
+    // On its own day it stays on the dial, not in the list.
+    expect(untimedTodos(s, '2026-12-17', '2026-12-17')).toEqual([]);
+  });
+
+  it('lists every open task for the Tasks tab, overdue first, then by date and time', () => {
+    const s: HabitState = {
+      ...emptyState(),
+      todos: [
+        todo('later', '2026-12-30'),
+        todo('timed-today', '2026-12-24', { time: '18:00' }),
+        todo('untimed-today', '2026-12-24'),
+        todo('overdue', '2026-12-17', { time: '17:00' }),
+        todo('done-recent', '2026-12-22', { done: true }),
+        todo('done-old', '2026-11-01', { done: true }),
+      ],
+    };
+    const r = allTodos(s, '2026-12-24');
+    expect(r.open.map((x) => [x.todo.id, x.overdue])).toEqual([
+      ['overdue', true],
+      ['timed-today', false],
+      ['untimed-today', false],
+      ['later', false],
+    ]);
+    expect(r.recentlyDone.map((t) => t.id)).toEqual(['done-recent']);
   });
 
   it('puts timed tasks on the timeline (30 min by default) and prunes old done ones', () => {

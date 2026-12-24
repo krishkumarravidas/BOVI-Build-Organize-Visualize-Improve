@@ -2,6 +2,15 @@
 
 A planner for college students and their own projects, built around a clock-style calendar. Android only. No account, no ads, no servers: everything stays on your phone.
 
+### New in 1.13
+- **Tasks tab shows your to-dos**, not just assignments: every open task, overdue first, with a tick to finish it. A timed task you missed now carries over to today instead of disappearing once its day has passed.
+- Claude connector, much more capable:
+  - **Mark done, edit and delete**: Claude can finish tasks and assignments, rename or move tasks, assignments, exams and ideas, and delete them.
+  - **Attendance and marks**: Claude can update your official attendance from portal screenshots (it never creates subjects), record IA marks, and fill in the IPCC calculator.
+  - **Delivery receipts**: BOVI tells the connector which changes it applied or rejected and why, so Claude can confirm they arrived.
+  - **Fresher data**: while BOVI is closed, Android lets it send fresh data about every 15 minutes.
+  - Update your server too: `git pull`, then `npx.cmd wrangler deploy` in `server`.
+
 ### New in 1.12
 - Claude connector: Claude can now **add projects** to your projects tab, including past ones with the dates you worked on them (they become devlog entries). Update your server too: `git pull`, then `npx.cmd wrangler deploy` in `server`.
 

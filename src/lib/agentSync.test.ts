@@ -153,3 +153,131 @@ describe('applyInbox', () => {
     expect(a?.notes).toContain('Philosophy');
   });
 });
+
+describe('applyInbox: complete, edit and delete', () => {
+  const base = () => {
+    const s = sources();
+    const added = applyInbox(
+      s,
+      parseInbox([
+        { id: 't1', kind: 'task', title: 'Societal Project Review 2', date: '2026-11-12', time: '17:00' },
+        { id: 'a1', kind: 'assignment', title: 'Lab record', due: '2026-11-14' },
+        { id: 'i1', kind: 'idea', text: 'Grappling hook' },
+      ]),
+      TODAY,
+    );
+    return { college: added.college, habits: added.habits, projects: added.projects };
+  };
+  const run = (items: unknown[]) => applyInbox(base(), parseInbox(items), TODAY, NOW.getTime());
+
+  it('marks tasks and assignments done, and can undo it', () => {
+    const r = run([
+      { id: 'c1', kind: 'complete', target: 'task', targetId: 'claude-t1' },
+      { id: 'c2', kind: 'complete', target: 'assignment', targetId: 'claude-a1' },
+    ]);
+    expect(r.rejected).toEqual([]);
+    expect(r.habits.todos?.find((t) => t.id === 'claude-t1')?.done).toBe(true);
+    expect(r.college.assignments.find((a) => a.id === 'claude-a1')?.done).toBe(true);
+    const undone = applyInbox(r, parseInbox([{ id: 'c3', kind: 'complete', target: 'task', targetId: 'claude-t1', done: false }]), TODAY);
+    expect(undone.habits.todos?.find((t) => t.id === 'claude-t1')?.done).toBe(false);
+  });
+
+  it('edits only the fields given, and "" clears an optional one', () => {
+    const r = run([
+      { id: 'u1', kind: 'update', target: 'task', targetId: 'claude-t1', changes: { title: 'Societal Project Review 2 (final)', date: '2026-12-17', time: '' } },
+      { id: 'u2', kind: 'update', target: 'idea', targetId: 'claude-i1', changes: { text: 'Grappling hook with swing' } },
+      { id: 'u3', kind: 'update', target: 'task', targetId: 'claude-t1', changes: { nonsense: 'x' } },
+    ]);
+    const t = r.habits.todos?.find((x) => x.id === 'claude-t1');
+    expect(t).toMatchObject({ title: 'Societal Project Review 2 (final)', date: '2026-12-17' });
+    expect(t?.time).toBeUndefined();
+    expect(t?.minutes).toBeUndefined();
+    expect(r.projects.ideas.find((i) => i.id === 'claude-i1')?.text).toBe('Grappling hook with swing');
+    // An update with no allowed fields never reaches the app.
+    expect(r.handled).toEqual(['u1', 'u2']);
+  });
+
+  it('deletes items, including ones the user made in the app', () => {
+    const s = base();
+    const ownExam = s.college.exams[0];
+    const r = applyInbox(
+      s,
+      parseInbox([
+        { id: 'd1', kind: 'delete', target: 'task', targetId: 'claude-t1' },
+        { id: 'd2', kind: 'delete', target: 'exam', targetId: ownExam.id },
+      ]),
+      TODAY,
+    );
+    expect(r.rejected).toEqual([]);
+    expect(r.habits.todos?.some((t) => t.id === 'claude-t1')).toBe(false);
+    expect(r.college.exams.some((e) => e.id === ownExam.id)).toBe(false);
+  });
+
+  it('rejects unknown ids and bad values, with a reason', () => {
+    const r = run([
+      { id: 'x1', kind: 'complete', target: 'task', targetId: 'nope' },
+      { id: 'x2', kind: 'update', target: 'assignment', targetId: 'claude-a1', changes: { due: '2026-13-40' } },
+      { id: 'x3', kind: 'update', target: 'assignment', targetId: 'claude-a1', changes: { subject: 'Underwater basket weaving' } },
+    ]);
+    expect(r.rejected.map((x) => x.id)).toEqual(['x1', 'x2', 'x3']);
+    expect(r.rejected[0].reason).toMatch(/no task/);
+    // Nothing changed.
+    expect(r.college.assignments.find((a) => a.id === 'claude-a1')?.due).toBe('2026-11-14');
+  });
+});
+
+describe('applyInbox: attendance, marks and IPCC', () => {
+  const state = () => ({ college: seedCollege(), habits: emptyState(), projects: seedProjects() });
+  const run = (items: unknown[]) => applyInbox(state(), parseInbox(items), TODAY);
+  const portal = (subjects: unknown[]) => ({ generated_on: '2026-11-15', subjects });
+
+  it('sets official attendance from the portal format', () => {
+    const r = run([{ id: 'p1', kind: 'attendance', portal: portal([{ subject_code: 'CS305', subject_name: 'DSA', classes_conducted: 40, classes_present: 34, absent_records: [{ date: '2026-11-10', time: '09:00' }] }]) }]);
+    expect(r.rejected).toEqual([]);
+    expect(r.college.attendanceBaseline?.dsa).toMatchObject({ present: 34, total: 40, asOf: '2026-11-15' });
+    expect(r.college.attendanceSyncedAt).toBe('2026-11-15');
+  });
+
+  it('never creates subjects from attendance: an unknown one rejects the whole update', () => {
+    const before = state().college;
+    const r = run([
+      {
+        id: 'p2',
+        kind: 'attendance',
+        portal: portal([
+          { subject_code: 'CS305', subject_name: 'DSA', classes_conducted: 40, classes_present: 34 },
+          { subject_code: 'XX999', subject_name: 'Underwater Basket Weaving', classes_conducted: 10, classes_present: 9 },
+        ]),
+      },
+    ]);
+    expect(r.rejected[0].reason).toMatch(/XX999/);
+    expect(r.college.subjects).toHaveLength(before.subjects.length);
+    expect(r.college.attendanceBaseline).toEqual(before.attendanceBaseline);
+  });
+
+  it('adds a mark, then updates the same one by subject and label', () => {
+    const r = run([
+      { id: 'm1', kind: 'mark', subject: 'DSA', label: 'IA2', scored: 31, outOf: 40 },
+      { id: 'm2', kind: 'mark', subject: 'cs305', label: 'ia2', scored: 33, outOf: 40 },
+      { id: 'm3', kind: 'mark', subject: 'DSA', label: 'IA3', scored: 45, outOf: 40 },
+    ]);
+    const ia2 = r.college.marks.filter((m) => m.subjectId === 'dsa' && m.label.toLowerCase() === 'ia2');
+    expect(ia2).toHaveLength(1);
+    expect(ia2[0].scored).toBe(33);
+    expect(r.rejected.map((x) => x.id)).toEqual(['m3']);
+  });
+
+  it('merges IPCC marks, null puts one back to pending, and checks the ranges', () => {
+    const r = run([
+      { id: 'i1', kind: 'ipcc', subject: 'Java', marks: { ia1: 32, labExp: [25, 27] } },
+      { id: 'i2', kind: 'ipcc', subject: 'Java', marks: { ia2: 30, ia1: null } },
+      { id: 'i3', kind: 'ipcc', subject: 'Java', marks: { seeTheory: 95 } },
+    ]);
+    expect(r.college.ipcc?.java).toMatchObject({ ia1: null, ia2: 30, labExp: [25, 27] });
+    expect(r.rejected.map((x) => x.id)).toEqual(['i3']);
+    // Claude sees the worked-out IPCC result.
+    const snap = buildAgentSnapshot({ ...sources(), college: r.college });
+    expect(snap.ipcc[0]).toMatchObject({ subject: 'OOPS with Java' });
+    expect(snap.ipcc[0]).toHaveProperty('status');
+  });
+});

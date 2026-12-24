@@ -2,7 +2,7 @@
   "expo": {
     "name": "BOVI",
     "slug": "bovi",
-    "version": "1.12.0",
+    "version": "1.13.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,7 +14,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.bovi.app",
-      "versionCode": 14
+      "versionCode": 15
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,6 +36,7 @@
         }
       ],
       "expo-notifications",
+      "expo-background-task",
       "expo-calendar",
       [
         "expo-image-picker",

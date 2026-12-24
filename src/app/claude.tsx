@@ -74,7 +74,7 @@ export default function ClaudeConnectorScreen() {
             <Text style={{ color: theme.muted }}>{host}</Text>
             <Text style={{ color: theme.muted }}>
               {lastAt ? `Last synced ${ago(lastAt, Math.max(now, lastAt))}` : 'Not synced yet'}
-              {status.state === 'ok' && status.added ? ` · ${status.added} new from Claude` : ''}
+              {status.state === 'ok' && status.added ? ` · ${status.added} change${status.added === 1 ? '' : 's'} from Claude` : ''}
             </Text>
             {status.state === 'error' ? <ErrorText>{status.message}</ErrorText> : null}
           </Card>
@@ -123,8 +123,14 @@ export default function ClaudeConnectorScreen() {
           <Text key={t} style={{ color: theme.muted }}>• {t}</Text>
         ))}
         <Text style={[styles.listHead, { color: theme.text, marginTop: 8 }]}>Add</Text>
-        <Text style={{ color: theme.muted }}>{CAN_ADD.join(', ')}. They appear here on the next sync.</Text>
-        <Text style={{ color: theme.muted, marginTop: 8 }}>Claude can’t edit or delete anything in BOVI. The key is never included in backups.</Text>
+        <Text style={{ color: theme.muted }}>{CAN_ADD.join(', ')}.</Text>
+        <Text style={[styles.listHead, { color: theme.text, marginTop: 8 }]}>Change</Text>
+        <Text style={{ color: theme.muted }}>
+          Mark tasks and assignments done; edit or delete tasks, assignments, exams and ideas; update attendance from your portal, marks and IPCC marks.
+        </Text>
+        <Text style={{ color: theme.muted, marginTop: 8 }}>
+          Every change is applied here on the next sync, after BOVI checks it against your data (Claude can see what was applied or rejected). Ask Claude to delete only what you mean to: it can delete things you made too. The key is never included in backups.
+        </Text>
       </Card>
 
       {config ? <Button title="Disconnect" variant="danger" onPress={disconnect} /> : null}

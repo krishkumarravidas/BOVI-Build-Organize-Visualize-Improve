@@ -6,6 +6,7 @@ import { useHabits } from '@/hooks/useHabits';
 import { useProjects } from '@/hooks/useProjects';
 import { useSettings } from '@/hooks/useSettings';
 import { applyInbox, buildAgentSnapshot } from '@/lib/agentSync';
+import { setBackgroundSync } from '@/lib/backgroundSync';
 import { getSyncStatus, loadHandled, onClaudeSyncRequest, postSync, saveHandled, setSyncStatus, SyncError } from '@/lib/claudeSync';
 import { toDateKey } from '@/lib/dates';
 
@@ -46,21 +47,22 @@ export function useClaudeSync() {
       try {
         let handled = await loadHandled();
         let added = 0;
-        // Two rounds at most: the second tells the server about items applied in the first.
+        // Two rounds at most: the second tells the server about items applied (or rejected) in the first.
         for (let round = 0; round < 2; round++) {
           const { college: c, habits: h, projects: p, label } = latest.current;
           const snapshot = buildAgentSnapshot({ college: c, habits: h, projects: p, projectsLabel: label, now: new Date() });
           const inbox = await postSync(config, snapshot, handled);
-          handled = []; // the server has dropped those
+          handled = { handled: [], rejected: [] }; // the server has dropped those
           await saveHandled(handled);
           if (!inbox.length) break;
           const today = toDateKey(new Date());
-          const result = applyInbox({ college: c, habits: h, projects: p }, inbox, today);
-          applyCollege((s) => applyInbox({ college: s, habits: h, projects: p }, inbox, today).college);
-          applyHabits((s) => applyInbox({ college: c, habits: s, projects: p }, inbox, today).habits);
-          applyProjects((s) => applyInbox({ college: c, habits: h, projects: s }, inbox, today).projects);
+          const now = Date.now();
+          const result = applyInbox({ college: c, habits: h, projects: p }, inbox, today, now);
+          applyCollege((s) => applyInbox({ college: s, habits: h, projects: p }, inbox, today, now).college);
+          applyHabits((s) => applyInbox({ college: c, habits: s, projects: p }, inbox, today, now).habits);
+          applyProjects((s) => applyInbox({ college: c, habits: h, projects: s }, inbox, today, now).projects);
           added += result.added.length;
-          handled = result.handled;
+          handled = { handled: result.handled, rejected: result.rejected };
           await saveHandled(handled);
           // Let the state updates land so the next snapshot includes the new items.
           await new Promise((r) => setTimeout(r, 300));
@@ -102,6 +104,11 @@ export function useClaudeSync() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-armed by data changes on purpose
   }, [ready, college, habits, projects]);
+
+  // While the app is closed, keep Claude's copy fresh (read-only; changes apply when it's opened).
+  useEffect(() => {
+    if (sReady) void setBackgroundSync(!!config);
+  }, [sReady, config]);
 
   // Turned off: reset the status line.
   useEffect(() => {

@@ -1,6 +1,6 @@
 # Connect BOVI to Claude
 
-Ask Claude things like *"can I skip Friday's DSA class?"*, *"what's due this week?"* or *"how ready am I for IA2?"*, and let it add tasks, assignments, exams, ideas and projects to BOVI.
+Ask Claude things like *"can I skip Friday's DSA class?"*, *"what's due this week?"* or *"how ready am I for IA2?"*, and let it add, finish, edit and delete tasks, assignments, exams and ideas in BOVI, add projects, and update attendance and marks.
 
 BOVI has no servers of its own, so this works through **your own small server**. It's free, takes about five minutes to set up once, and only you have the key.
 
@@ -10,18 +10,22 @@ BOVI on your phone ──sync──▶ your server (Cloudflare, free) ◀──c
 
 ## What Claude can do
 
-| Read | Add |
-|---|---|
-| Today at a glance | Tasks (with a time, they show on the dial) |
-| Timetable, including one-off changes | Assignments |
-| Attendance per subject, and how many classes you can still miss | Exams |
-| Exams with syllabus, topics left and readiness | Ideas |
-| Assignments, tasks and today's habits | Projects (with the dates you worked on them) |
-| Projects, milestones, ideas | |
+| Read | Add | Change |
+|---|---|---|
+| Today at a glance | Tasks (with a time, they show on the dial) | Mark a task or assignment done (or not done) |
+| Timetable, including one-off changes | Assignments | Edit a task, assignment, exam or idea: rename it, move it, change notes |
+| Attendance per subject, and how many classes you can still miss | Exams | Delete a task, assignment, exam or idea |
+| Exams with syllabus, topics left, readiness, marks and IPCC results | Ideas | Official attendance from your college portal |
+| Assignments, tasks and today's habits | Projects (with the dates you worked on them) | Marks (IA1, quizzes, lab record…) |
+| Projects, milestones, ideas | | IPCC calculator marks |
 
-Claude **can't edit or delete** anything in BOVI. Items it adds wait on your server and appear in BOVI the next time the app syncs.
+Every change waits on your server and BOVI applies it the next time the app syncs. BOVI checks each one against your data first: it won't create a subject from an attendance update, and it rejects an edit to something that no longer exists. Claude can ask `bovi_pending` what's still waiting and whether each change was applied or rejected (and why).
 
-BOVI syncs when you open it, when you leave it, and about 15 seconds after you change something. Each answer from Claude says how fresh the data is.
+Deleting works on anything, including things you made yourself, so Claude only deletes what you ask it to.
+
+BOVI syncs when you open it, when you leave it, and about 15 seconds after you change something. While it's closed, Android also lets it send fresh data about every 15 minutes (less often on low battery). That only sends; Claude's changes are applied when you next open BOVI. Each answer from Claude says how fresh the data is.
+
+**Updating the connector:** new tools need the server redeployed. In the `server` folder run `git pull`, then `npx wrangler deploy` (Windows: `npx.cmd wrangler deploy`). Your key and data stay as they are.
 
 ## Set it up
 
@@ -67,14 +71,20 @@ You need a computer with [Node.js](https://nodejs.org) 20 or newer, and a free [
 | *You need to register a workers.dev subdomain* | Open dash.cloudflare.com → Workers & Pages, choose a subdomain, then run `npm run setup` again. |
 | PowerShell: *running scripts is disabled* | Use `npm.cmd` instead of `npm`. |
 | `cd server` fails | Your copy of BOVI is older than the connector: `git pull`, or download the ZIP again. |
-| Claude says the data may be out of date | Open BOVI so it syncs. |
+| Claude says the data may be out of date | Open BOVI so it syncs. If it keeps happening, let BOVI run in the background (Android Settings → Apps → BOVI → Battery → Unrestricted). |
+| Claude's change didn't show up | Ask Claude to check `bovi_pending`: it says whether it's still waiting or why BOVI rejected it. |
 | Claude can't find a subject | It uses BOVI's subject names; ask it to check `bovi_overview`. |
 
 ## For developers
 
 The server is a single Cloudflare Worker with one Durable Object (`server/src`):
 
-- `POST /sync`: the app sends its snapshot (`Authorization: Bearer <key>`) and gets back the items Claude added. It acknowledges them on the next sync.
-- `POST /mcp/<key>`: an MCP server (Streamable HTTP, stateless JSON responses) with 13 tools: `bovi_overview`, `bovi_timetable`, `bovi_attendance`, `bovi_exams`, `bovi_tasks`, `bovi_projects`, `bovi_snapshot`, `bovi_pending`, `bovi_add_task`, `bovi_add_assignment`, `bovi_add_exam`, `bovi_add_idea` and `bovi_add_project`.
+- `POST /sync`: the app sends its snapshot (`Authorization: Bearer <key>`) and gets back the changes Claude queued. On the next sync it acknowledges them (`handled`) and says which it rejected and why (`rejected`); the server keeps the last 50 as receipts.
+- `POST /mcp/<key>`: an MCP server (Streamable HTTP, stateless JSON responses) with 19 tools:
+  - read: `bovi_overview`, `bovi_timetable`, `bovi_attendance`, `bovi_exams`, `bovi_tasks`, `bovi_projects`, `bovi_snapshot`, `bovi_pending`
+  - add: `bovi_add_task`, `bovi_add_assignment`, `bovi_add_exam`, `bovi_add_idea`, `bovi_add_project`
+  - change: `bovi_complete`, `bovi_update`, `bovi_delete`, `bovi_set_attendance`, `bovi_set_mark`, `bovi_set_ipcc`
+
+  Editing or deleting an item that hasn't reached the app yet changes the queue itself.
 
 Run the tests with `npm test`, and run locally with `npm run dev` (put `BOVI_SECRET=...` in `server/.dev.vars`). The app builds the snapshot in `src/lib/agentSync.ts`, so the server needs none of BOVI's logic.

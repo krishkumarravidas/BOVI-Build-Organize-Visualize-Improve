@@ -40,18 +40,34 @@ export function onClaudeSyncRequest(r: () => void) {
 }
 
 /** Ids of items already applied, kept until the server has been told (survives app restarts). */
-export async function loadHandled(): Promise<string[]> {
+export type Rejection = { id: string; reason: string };
+
+/** Ids the app has handled since the last successful sync, and why any were rejected. */
+export interface Handled {
+  handled: string[];
+  rejected: Rejection[];
+}
+
+export async function loadHandled(): Promise<Handled> {
   try {
     const raw = await AsyncStorage.getItem(HANDLED_KEY);
     const v = raw ? JSON.parse(raw) : [];
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(-500) : [];
+    // Older versions stored a bare list of ids.
+    const ids: unknown[] = Array.isArray(v) ? v : Array.isArray(v?.handled) ? v.handled : [];
+    const rej: unknown[] = Array.isArray(v?.rejected) ? v.rejected : [];
+    return {
+      handled: ids.filter((x): x is string => typeof x === 'string').slice(-500),
+      rejected: rej
+        .filter((x): x is Rejection => !!x && typeof (x as Rejection).id === 'string' && typeof (x as Rejection).reason === 'string')
+        .slice(-500),
+    };
   } catch {
-    return [];
+    return { handled: [], rejected: [] };
   }
 }
-export async function saveHandled(ids: string[]) {
+export async function saveHandled(h: Handled) {
   try {
-    await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify(ids.slice(-500)));
+    await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify({ handled: h.handled.slice(-500), rejected: h.rejected.slice(-500) }));
   } catch {
     // Worst case an item is delivered again; applying it is idempotent.
   }
@@ -59,7 +75,7 @@ export async function saveHandled(ids: string[]) {
 
 export class SyncError extends Error {}
 
-export async function postSync(config: ClaudeSyncConfig, snapshot: unknown, handled: string[]): Promise<InboxItem[]> {
+export async function postSync(config: ClaudeSyncConfig, snapshot: unknown, done: Handled): Promise<InboxItem[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;
@@ -67,7 +83,7 @@ export async function postSync(config: ClaudeSyncConfig, snapshot: unknown, hand
     res = await fetch(`${config.url}/sync`, {
       method: 'POST',
       headers: { authorization: `Bearer ${config.key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ snapshot, handled }),
+      body: JSON.stringify({ snapshot, handled: done.handled, rejected: done.rejected }),
       signal: controller.signal,
     });
   } catch {
